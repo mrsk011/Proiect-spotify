@@ -4,6 +4,7 @@ import com.sun.net.httpserver.HttpServer;
 import se.michaelthelin.spotify.SpotifyApi;
 import se.michaelthelin.spotify.model_objects.credentials.AuthorizationCodeCredentials;
 import se.michaelthelin.spotify.requests.authorization.authorization_code.AuthorizationCodeUriRequest;
+import io.github.cdimascio.dotenv.Dotenv;
 
 import java.awt.Desktop;
 import java.io.OutputStream;
@@ -13,15 +14,15 @@ import java.util.concurrent.CountDownLatch;
 
 public class SpotifyAuth {
 
-    private static final String CLIENT_ID = "4a53ebe6747e4aafa9ffbf786add1fa5";
-    private static final String CLIENT_SECRET = "80064263ad3e4ce4b0993d7714cb9a10";
-    private static final String REDIRECT_URI = "http://127.0.0.1:8080/callback";
-
     private final SpotifyApi spotifyApi;
     private final CountDownLatch latch = new CountDownLatch(1);
     private String authorizationCode = "";
 
     public SpotifyAuth() {
+        Dotenv dotenv = Dotenv.load();
+        String CLIENT_ID = dotenv.get("SPOTIFY_CLIENT_ID");
+        String CLIENT_SECRET = dotenv.get("SPOTIFY_CLIENT_SECRET");
+        String REDIRECT_URI = dotenv.get("SPOTIFY_REDIRECT_URI");
         // Inițializare API Spotify
         this.spotifyApi = new SpotifyApi.Builder()
                 .setClientId(CLIENT_ID)
@@ -31,7 +32,7 @@ public class SpotifyAuth {
     }
 
     public SpotifyApi authorize() throws Exception {
-        // 1. Pornim un mini-server HTTP local pe portul 8080 pentru a recepționa codul de la Spotify
+        // 1. Pornim un mini-server HTTP local pe localhost pentru a recepționa codul de la Spotify
         HttpServer server = HttpServer.create(new InetSocketAddress(8080), 0);
         server.createContext("/callback", exchange -> {
             String query = exchange.getRequestURI().getQuery();
@@ -45,13 +46,12 @@ public class SpotifyAuth {
                 os.write(response.getBytes());
                 os.close();
 
-                // Îi spunem programului principal că am primit codul
                 latch.countDown();
             }
         });
         server.start();
 
-        // 2. Generăm URL-ul de logare de la Spotify cu permisiunile necesare pentru player
+        // 2. URL de logare de la Spotify cu permisiunile pentru player
         AuthorizationCodeUriRequest uriRequest = spotifyApi.authorizationCodeUri()
                 .scope("user-read-currently-playing,user-modify-playback-state")
                 .show_dialog(true)
@@ -74,7 +74,7 @@ public class SpotifyAuth {
 
         // 4. Așteptăm ca utilizatorul să se logheze în browser
         latch.await();
-        server.stop(0); // Oprim serverul local, nu mai avem nevoie de el
+        server.stop(0); // Oprim serverul local
 
         // 5. Schimbăm codul primit pe un Access Token și un Refresh Token active
         AuthorizationCodeCredentials credentials = spotifyApi.authorizationCode(authorizationCode).build().execute();

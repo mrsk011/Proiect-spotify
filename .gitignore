@@ -1,0 +1,7 @@
+# Fișierul cu chei secrete Spotify
+.env
+
+target/
+*.class
+.idea/
+*.iml
