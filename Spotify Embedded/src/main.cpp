@@ -8,6 +8,8 @@
 #define OLED_RESET -1
 #define OLED_ADDRESS 0x3C
 
+#define DEBOUNCE_DELAY 50
+
 Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, OLED_RESET);
 
 const int BUFFER_SIZE = 256;
@@ -29,15 +31,26 @@ unsigned long artistTime = 0;
 
 int changed = 0;
 
+int nextButtonPin = 4;
+int previousButtonPin = 16;
+
+int nextPrevState = HIGH;
+int previousPrevState = HIGH;
+
+long unsigned nextTime = 0;
+long unsigned previousTime = 0;
+
 void setup() 
 {
+    pinMode(nextButtonPin, INPUT_PULLUP);
+    pinMode(previousButtonPin, INPUT_PULLUP);
     Serial.begin(115200);
+    Serial.setTimeout(10);
     if(!display.begin(SSD1306_SWITCHCAPVCC, OLED_ADDRESS))
-        {Serial.println("Am belit pl");}
+        {Serial.println("No bueno");}
     
     display.setTextColor(WHITE);
     display.setTextWrap(false);
-
 
     display.display();
     delay(2000);
@@ -69,7 +82,7 @@ bool show(String text, int textSize, int yPos, int zoneHeight, bool isNew, int &
 
     if(textWidth > SCREEN_WIDTH)
     {
-        if(millis() - timpCurr >= 30)
+        if(millis() - timpCurr >= 50)
         {
             xCurr++;
             if(xCurr >= (textWidth + 30))
@@ -112,7 +125,29 @@ void loop()
 
             progressProcent = atoi(progress);
         }   
-    }   
+    }
+    int nowNextState = digitalRead(nextButtonPin);
+    if(nextPrevState == HIGH && nowNextState == LOW)
+    {
+        if(millis() - nextTime >= DEBOUNCE_DELAY * 3)
+        {
+            Serial.println("NEXT");
+            nextTime = millis();
+        }
+    }
+    nextPrevState = nowNextState;
+
+    int nowPreviousState = digitalRead(previousButtonPin);
+    if(previousPrevState == HIGH && nowPreviousState == LOW)
+    {
+        if(millis() - previousTime >= DEBOUNCE_DELAY)
+        {
+            Serial.println("PREVIOUS");
+            previousTime = millis();
+        }
+    }
+    previousPrevState = nowPreviousState;
+
     bool isNew = (songTitle != lastTitle || artistName != lastArtist);
 
     if(show(songTitle, 2, 0, 16, isNew, titleX, titleTime))
