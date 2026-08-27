@@ -13,26 +13,26 @@ public class Main {
     private static String lastPayload = "";
 
     public static void main(String[] args) {
-        System.out.println("=== Pornire Backend Spotify-ESP32 ===");
+        System.out.println("=== Starting Backend Spotify-ESP32 ===");
 
         try {
-            // 1. Autentificarea
+            // Authentication
             SpotifyAuth auth = new SpotifyAuth();
             spotifyApi = auth.authorize();
 
-            // 2. Inițializarea managerului Serial
+            // Initialize serial manager
             String portName = "COM7";
             serialManager = new SerialManager(spotifyApi);
             serialManager.start(portName);
 
-            // 3. Pornim polling-ul la 1 secundă
+            // Start polling
             ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1);
             scheduler.scheduleAtFixedRate(Main::checkSpotifyPlayback, 0, 1, TimeUnit.SECONDS);
 
-            System.out.println("🔄 Sincronizare activă...");
+            System.out.println("Synchronization active...");
 
         } catch (Exception e) {
-            System.err.println("❌ Eroare la pornirea aplicației:");
+            System.err.println(" Error when starting app:");
             e.printStackTrace();
         }
     }
@@ -51,24 +51,24 @@ public class Main {
                     long durationMs = track.getDurationMs();
                     int progressPercent = (int) (((double) progressMs / durationMs) * 100);
 
-                    String payload = trackName + "|" + artistName + "|" + progressPercent;
+                    String payload = trackName + "|" + artistName + "|" + progressPercent + "\n";
 
-                    // Trimitem pe serială doar dacă s-a schimbat progresul sau piesa
+                    // Send on serial only if progress or song have changed
                     if (!payload.equals(lastPayload)) {
-                        System.out.println("Trimitem la ESP32 -> " + payload);
+                        System.out.println("Send to ESP32 -> " + payload);
                         serialManager.sendData(payload);
                         lastPayload = payload;
                     }
                 }
             } else {
-                if (!lastPayload.equals("Pauza||0")) {
-                    System.out.println("Trimitem la ESP32 -> Pauza||0");
-                    serialManager.sendData("Pauza||0");
-                    lastPayload = "Pauza||0";
+                if (!lastPayload.equals("Pauza| - |0\n")) {
+                    System.out.println("Trimitem la ESP32 -> Pauza| - |0");
+                    serialManager.sendData("Pauza| - |0\n");
+                    lastPayload = "Pauza| - |0\n";
                 }
             }
         } catch (Exception e) {
-            System.err.println("⚠️ Eroare Spotify API: " + e.getMessage());
+            System.err.println(" Error Spotify API: " + e.getMessage());
         }
     }
 }

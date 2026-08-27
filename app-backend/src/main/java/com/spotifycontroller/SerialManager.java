@@ -37,10 +37,9 @@ public class SerialManager {
                 return;
             }
 
-            // Deschidem portul serial
             serialPort = (SerialPort) portId.open("SpotifyController", 2000);
+            serialPort.setSerialPortParams(115200, SerialPort.DATABITS_8, SerialPort.STOPBITS_1, SerialPort.PARITY_NONE);
 
-            // Configuram parametrii standard pentru ESP32
             serialPort.setSerialPortParams(115200,
                     SerialPort.DATABITS_8,
                     SerialPort.STOPBITS_1,
@@ -49,7 +48,7 @@ public class SerialManager {
             outputStream = serialPort.getOutputStream();
             inputStream = new BufferedReader(new InputStreamReader(serialPort.getInputStream()));
 
-            System.out.println("🔌 Conectat cu succes la ESP32 pe portul " + targetPortName);
+            System.out.println(" Successfully connected to ESP32 on port " + targetPortName);
 
             // Thread separat pentru a asculta butoanele fizice de pe placă
             Thread listenThread = new Thread(() -> {
