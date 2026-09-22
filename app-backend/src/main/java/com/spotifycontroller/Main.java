@@ -61,10 +61,10 @@ public class Main {
                     }
                 }
             } else {
-                if (!lastPayload.equals("Pauza| - |0\n")) {
-                    System.out.println("Trimitem la ESP32 -> Pauza| - |0");
-                    serialManager.sendData("Pauza| - |0\n");
-                    lastPayload = "Pauza| - |0\n";
+                if (!lastPayload.equals("Pause| - |0\n")) {
+                    System.out.println("Send to ESP32 -> Pause| - |0");
+                    serialManager.sendData("Pause| - |0\n");
+                    lastPayload = "Pause| - |0\n";
                 }
             }
         } catch (Exception e) {

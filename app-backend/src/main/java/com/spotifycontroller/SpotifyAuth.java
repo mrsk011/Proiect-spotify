@@ -23,7 +23,7 @@ public class SpotifyAuth {
         String CLIENT_ID = dotenv.get("SPOTIFY_CLIENT_ID");
         String CLIENT_SECRET = dotenv.get("SPOTIFY_CLIENT_SECRET");
         String REDIRECT_URI = dotenv.get("SPOTIFY_REDIRECT_URI");
-        // Inițializare API Spotify
+        // Inițialization API Spotify
         this.spotifyApi = new SpotifyApi.Builder()
                 .setClientId(CLIENT_ID)
                 .setClientSecret(CLIENT_SECRET)
@@ -32,15 +32,15 @@ public class SpotifyAuth {
     }
 
     public SpotifyApi authorize() throws Exception {
-        // 1. Pornim un mini-server HTTP local pe localhost pentru a recepționa codul de la Spotify
+        // 1. Start a HTTP local mini-server  on localhost to receive code from Spotify
         HttpServer server = HttpServer.create(new InetSocketAddress(8080), 0);
         server.createContext("/callback", exchange -> {
             String query = exchange.getRequestURI().getQuery();
             if (query != null && query.contains("code=")) {
-                // Extragem codul de autorizare din URL
+                // Extract authorization code from URL
                 authorizationCode = query.split("code=")[1].split("&")[0];
 
-                String response = "<h1>Autentificare Reusita!</h1><p>Poti inchide aceasta pagina si sa revii in IntelliJ.</p>";
+                String response = "<h1>Authentification Successful!</h1><p>You can close this tab.</p>";
                 exchange.sendResponseHeaders(200, response.length());
                 OutputStream os = exchange.getResponseBody();
                 os.write(response.getBytes());
@@ -51,39 +51,39 @@ public class SpotifyAuth {
         });
         server.start();
 
-        // 2. URL de logare de la Spotify cu permisiunile pentru player
+        // 2. Login URL from Spotify with player permissions
         AuthorizationCodeUriRequest uriRequest = spotifyApi.authorizationCodeUri()
                 .scope("user-read-currently-playing,user-modify-playback-state")
                 .show_dialog(true)
                 .build();
 
         URI authUri = uriRequest.execute();
-        System.out.println("Se deschide browserul pentru autentificare...");
-        System.out.println("Daca nu se deschide automat, acceseaza: " + authUri);
+        System.out.println("Opening browser for authentification...");
+        System.out.println("If this doesn't work, open: " + authUri);
 
-        // 3. Deschidem automat browserul nativ al sistemului
+        // 3. Automatically opening the system's native browser
         if (Desktop.isDesktopSupported()) {
             try {
                 Desktop.getDesktop().browse(authUri);
             } catch (Exception e) {
-                System.out.println("Nu s-a putut deschide browserul automat. Va rugam sa dati click pe link-ul de mai sus.");
+                System.out.println("Couldn't access browser. Please click the  link above.");
             }
         } else {
-            System.out.println("Interfata Desktop nu este suportata. Copiati link-ul in browser manual.");
+            System.out.println("Desktop Interface not supported. Copy link in browser manually.");
         }
 
-        // 4. Așteptăm ca utilizatorul să se logheze în browser
+        // 4. Waiting for user to login
         latch.await();
         server.stop(0); // Oprim serverul local
 
-        // 5. Schimbăm codul primit pe un Access Token și un Refresh Token active
+        // 5. Change received code for an  active Access Token and Refresh Token
         AuthorizationCodeCredentials credentials = spotifyApi.authorizationCode(authorizationCode).build().execute();
 
         spotifyApi.setAccessToken(credentials.getAccessToken());
         spotifyApi.setRefreshToken(credentials.getRefreshToken());
 
-        System.out.println("Autentificare realizata cu succes!");
-        System.out.println("Access Token generat. Putem controla Spotify!");
+        System.out.println("Authentification successfu;");
+        System.out.println("Access Token generated.");
 
         return spotifyApi;
     }
