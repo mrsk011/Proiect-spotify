@@ -72,7 +72,7 @@ public class SerialManager {
         try {
             if (outputStream != null) {
                 // Trimitem textul urmat de \n (caracterul de linie nouă pe care îl așteaptă ESP32)
-                outputStream.write((payload + "\n").getBytes());
+                outputStream.write((payload).getBytes());
                 outputStream.flush();
             }
         } catch (Exception e) {
@@ -83,10 +83,10 @@ public class SerialManager {
     private void handleHardwareCommand(String command) {
         System.out.println("📥 Buton fizic apăsat! Comandă primită de la ESP32: " + command);
         try {
-            if (command.equals("CMD:NEXT")) {
+            if (command.equals("NEXT")) {
                 spotifyApi.skipUsersPlaybackToNextTrack().build().execute();
                 System.out.println("⏭️ Am dat skip la piesa următoare pe Spotify.");
-            } else if (command.equals("CMD:PREV")) {
+            } else if (command.equals("PREVIOUS")) {
                 spotifyApi.skipUsersPlaybackToPreviousTrack().build().execute();
                 System.out.println("⏮️ Am dat înapoi la piesa anterioară pe Spotify.");
             }
