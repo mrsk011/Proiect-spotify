@@ -33,7 +33,7 @@ public class SerialManager {
             }
 
             if (portId == null) {
-                System.out.println("⚠️ Portul " + targetPortName + " nu a fost găsit.");
+                System.out.println(" Port " + targetPortName + " was not found.");
                 return;
             }
 
@@ -50,7 +50,7 @@ public class SerialManager {
 
             System.out.println(" Successfully connected to ESP32 on port " + targetPortName);
 
-            // Thread separat pentru a asculta butoanele fizice de pe placă
+            // Separated Thread for listening to the physical buttons
             Thread listenThread = new Thread(() -> {
                 try {
                     String line;
@@ -58,40 +58,40 @@ public class SerialManager {
                         handleHardwareCommand(line.trim());
                     }
                 } catch (Exception e) {
-                    System.err.println("⚠️ Conexiunea serială a fost întreruptă.");
+                    System.err.println("Serial connection was interrupted");
                 }
             });
             listenThread.start();
 
         } catch (Exception e) {
-            System.err.println("❌ Eroare la inițializarea portului serial: " + e.getMessage());
+            System.err.println("Error initializing serial port: " + e.getMessage());
         }
     }
 
     public void sendData(String payload) {
         try {
             if (outputStream != null) {
-                // Trimitem textul urmat de \n (caracterul de linie nouă pe care îl așteaptă ESP32)
-                outputStream.write((payload + "\n").getBytes());
+                //Send text with\n (new line char that ESP32 is waiting for)
+                outputStream.write((payload).getBytes());
                 outputStream.flush();
             }
         } catch (Exception e) {
-            System.err.println("⚠️ Nu s-au putut trimite datele pe serială: " + e.getMessage());
+            System.err.println("Couldn't send data: " + e.getMessage());
         }
     }
 
     private void handleHardwareCommand(String command) {
-        System.out.println("📥 Buton fizic apăsat! Comandă primită de la ESP32: " + command);
+        System.out.println("Physical button pressed! Commandă recieved from ESP32: " + command);
         try {
-            if (command.equals("CMD:NEXT")) {
+            if (command.equals("NEXT")) {
                 spotifyApi.skipUsersPlaybackToNextTrack().build().execute();
-                System.out.println("⏭️ Am dat skip la piesa următoare pe Spotify.");
-            } else if (command.equals("CMD:PREV")) {
+                System.out.println("⏭️ Skip to next song");
+            } else if (command.equals("PREVIOUS")) {
                 spotifyApi.skipUsersPlaybackToPreviousTrack().build().execute();
-                System.out.println("⏮️ Am dat înapoi la piesa anterioară pe Spotify.");
+                System.out.println("⏮️ Back to previous song");
             }
         } catch (Exception e) {
-            System.err.println("❌ Nu s-a putut executa comanda Spotify: " + e.getMessage());
+            System.err.println("❌ Could execute command: " + e.getMessage());
         }
     }
 }
