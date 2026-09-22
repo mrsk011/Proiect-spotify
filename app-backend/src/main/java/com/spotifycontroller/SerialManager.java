@@ -80,8 +80,8 @@ public class SerialManager {
         }
     }
 
-    private void handleHardwareCommand(String command) {
-        System.out.println("Physical button pressed! Commandă recieved from ESP32: " + command);
+    public void handleHardwareCommand(String command) {
+        System.out.println("Physical button pressed! Command received from ESP32: " + command);
         try {
             if (command.equals("NEXT")) {
                 spotifyApi.skipUsersPlaybackToNextTrack().build().execute();
